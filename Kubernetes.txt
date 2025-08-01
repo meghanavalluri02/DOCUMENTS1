@@ -1,0 +1,133 @@
+Kubernetes:
+for installation refer Devopscube 
+
+to create pod:
+>> kubectl run megpod --image=nginx --dry-run=client -o yaml > pod.yaml
+>> kubectl apply -f pod.yaml
+>> kubectl get pods
+>> nano pod.yaml
+
+
+to create deployment.yaml file: >> it contains replicas and image name
+
+>>kubectl create deploy megdeploy --image=nginx --dry-run=client -o yaml > deploy.yaml
+>> kubectl apply -f deploy.yaml
+>> kubectl get deploy
+>> nano deploy.yml
+
+
+to create service.yml file:
+>> kubectl expose deployment megdeploy --port=80 --target-port=8080 --dry-run=client -o yaml > service.yaml
+>>kubectl apply -f service.yaml
+>> kubectl get svc
+
+to create replicaset(you have to use new pod name coz replicaset don't manage already excisting pod)
+>> nano deploy.yml
+>> kind--ReplicaSet, remove --null, strategy, status, label > app: (change this name)
+>> kubectl apply -f deploy.yml
+>> kubectl get rs
+
+to create volumes
+>> nano pv.yaml
+>> kubectl apply -f pv.yaml
+
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: mypv
+spec:
+  capacity:
+    storage: 500Mi
+  volumeMode: Filesystem
+  accessModes:
+    - ReadWriteOnce
+  persistentVolumeReclaimPolicy: Recycle
+  storageClassName: slow
+  hostPath:
+    path: /home/ubuntu
+    type: DirectoryOrCreate
+
+>> nano pvc.yaml
+>> kubectl apply -f pvc.yaml
+
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: mypvc
+spec:
+  resources:
+    requests:
+      storage: 400Mi
+  volumeMode: Filesystem
+  accessModes:
+    - ReadWriteOnce
+  storageClassName: slow
+
+
+>> nano pod.yaml
+>> kubectl get pv
+>> kubectl get pvc
+
+for autoscaling
+>> kubectl autoscale deployment megpod --min=2 --max=10
+>> kubectl get hpa
+
+(autoscale pods if cpu percent is 50)
+>> kubectl autoscale deployment deploymentname --min=2 --max=10 --cpu-percent=50
+
+
+http://<Node-IP>:<NodePort>
+
+kubectl create ingress my-ingress --rule="myapp.example.com/*=my-service:80" --dry-run=client -o yaml > ingress.yaml
+
+------------------------------------------------------------------------------------------------------------
+
+config-map: it stores non sensitive data
+in the form of key-value pairs
+
+config-map:
+ 
+deploymnet.yaml
+config.yaml
+ 
+env:
+   - name: ENV
+     	valueFrom:
+      	configMapKeyRef:
+      	    
+
+
+
+
+~/.Kube/config
+export KUBECONFIG=$kube
+
+
+------------------------------
+pv
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: mypv
+spec:
+  capacity:
+    storage: 500Mi
+  accessModes:
+    - ReadWriteOnce
+  hostPath: 
+    path: /mnt/data
+
+--------------------------------
+PVC
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: mypvc
+spec:
+  resources:
+    requests:
+      storage: 400Mi
+  accessModes:
+    - ReadWriteOnce
+
+
